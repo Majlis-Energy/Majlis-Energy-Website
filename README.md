@@ -16,7 +16,7 @@ Jekyll site for Majlis Energy. GitHub Pages builds it automatically on every pus
 | `_layouts/default.html` | Page shell: `<head>`, header, footer |
 | `_layouts/post.html` | Article page template |
 | `_includes/` | Header, footer, article card and icons, shared by every page |
-| `_config.yml` | Site settings, including `baseurl` (see domain cutover below) |
+| `_config.yml` | Site settings: production `url` and `baseurl` (empty, because the site is served from the domain root) |
 | `.pages.yml` | Configuration for the Pages CMS browser editor |
 | `assets/css/styles.css` | All styles. Design tokens (colours, fonts, spacing) are at the top in `:root` |
 | `assets/js/main.js` | Header state, mobile menu, scroll reveals, hero line animation, Insights filters |
@@ -59,7 +59,7 @@ GitHub Pages builds the site itself, so a local preview is optional. With Docker
 docker run --rm -p 4000:4000 -v "$PWD":/srv/site -w /srv/site ruby:3.3-slim bash -c "bundle install && bundle exec jekyll serve --host 0.0.0.0"
 ```
 
-Then open http://localhost:4000/Majlis-Energy-Website/.
+Then open http://localhost:4000/.
 
 ## Other common edits
 
@@ -74,12 +74,12 @@ The site is published from **`Majlis-Energy/Majlis-Energy-Website`**, branch `ma
 
 1. **Visibility or plan:** the repository is private. GitHub Pages works on a private repository only if the organisation is on a paid plan (GitHub Team or Enterprise). On the free plan, make the repository public (**Settings → General → Danger Zone → Change visibility**). The published website is public either way; `context/` is never committed.
 2. **Turn on Pages:** **Settings → Pages → Build and deployment → Deploy from a branch**, branch `main`, folder `/ (root)`, then save.
-3. Wait for the first deployment (a couple of minutes). The site is then at `https://majlis-energy.github.io/Majlis-Energy-Website/`, which matches `baseurl` in `_config.yml`.
+3. Wait for the first deployment (a couple of minutes).
 4. Recommended: verify the domain under the organisation's **Settings → Pages → Add a domain** before changing DNS. This stops anyone else claiming the domain on GitHub.
 
 ## Connect the UK2 domain
 
-There is deliberately no `CNAME` file yet, so the site can be reviewed at the github.io address first (with a `CNAME` present, GitHub redirects that address to the custom domain, which still serves the old site). At cutover, first change `baseurl` in `_config.yml` to `""` and push, then add the domain in **Settings → Pages → Custom domain** (`www.majlisenergy.com`); GitHub then commits a `CNAME` file for you. If the site should use a different domain, also update `url` in `_config.yml`.
+The site is served at **`https://majlisenergy.com`**. The `CNAME` file (created by GitHub when the custom domain was set in **Settings → Pages**) holds the domain, `url` in `_config.yml` is `https://majlisenergy.com` and `baseurl` is `""`. If the primary domain ever changes (for example to `www.majlisenergy.com`), change it in **Settings → Pages** and update `url` to match. Do not set a `baseurl` again while a custom domain is in use, or styles and links break.
 
 In the UK2 control panel, open DNS management for the domain and edit the records there. **Do not change the nameservers**, and **do not touch the MX, SPF/TXT, DKIM or other mail records**: they keep `info@majlisenergy.com` working.
 
@@ -94,12 +94,12 @@ Back up (screenshot or export) the current DNS records first, then:
 | `AAAA` (optional) | `@` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
 | `CNAME` | `www` | `majlis-energy.github.io` |
 
-Remove any existing `A`/`AAAA` records on `@` and any existing `www` record that point at the old host, otherwise traffic is split between the old and new sites.
+Remove any other `A`/`AAAA` records on `@` (for example the old UK2 host `185.151.30.206`) and any other `www` record, otherwise traffic is split between the old and new sites. `www` must have exactly one CNAME.
 
 After DNS propagates (minutes to 48 hours):
 
-1. In **Settings → Pages**, enter `www.majlisenergy.com` as the custom domain and wait for the DNS check to pass.
+1. In **Settings → Pages**, confirm the custom domain is `majlisenergy.com` and wait for the DNS check to pass.
 2. Tick **Enforce HTTPS** once the certificate has been issued.
-3. Check that `https://majlisenergy.com` redirects to `https://www.majlisenergy.com`, that pages and PDFs load, and that email still sends and receives.
+3. Check that `https://www.majlisenergy.com` redirects to `https://majlisenergy.com`, that pages and PDFs load, and that email still sends and receives.
 
 Changing these records takes the current majlisenergy.com site offline and replaces it with this one, so make the change only after the new site has been reviewed and approved.
